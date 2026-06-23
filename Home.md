@@ -7,6 +7,10 @@ artifact, so you pull in only the piece you want — there is no monolith. Every
 in Java 17 syntax and compiled to Java 8 bytecode** (via [Jabel](https://github.com/bsideup/jabel)),
 so it runs anywhere Java 8+ does.
 
+EveryLibs is extracted from, and used by,
+[EverNifeCore](https://github.com/EverNife/EverNifeCore) — its general-purpose pieces, carved out
+as small standalone artifacts.
+
 This wiki is the **developer guide**.
 
 ---
@@ -20,10 +24,10 @@ This wiki is the **developer guide**.
 
 | Module | Artifact | Depends on | What it gives you |
 |---|---|---|---|
-| **reflection** | `everylibs-reflection` | — | `FCReflectionUtil` — a tree over `MethodHandle`-backed, cached field/method/constructor/class/annotation lookups. See **[[Reflection]]**. |
-| **common** | `everylibs-common` | — | Shared primitives: `Tuple`, `Triple`, `MinMax`, `SimpleEntry`, `MergeListResult`, `TriState`, and `FCJavaVersion`. |
-| **utils** | `everylibs-utils` | `common` | Everyday helpers: `FCCollectionsUtil`, `FCTimeUtil`, `FCFileUtil`, `FCMathUtil`, `FCInputReader`, `NumberWrapper`. |
-| **executors** | `everylibs-executors` | `common`, `reflection` | `FCExecutorsUtil` and a virtual-thread-aware scheduled executor (Java 21 virtual threads when available, a bounded pool otherwise). |
+| **[[Reflection]]** | `everylibs-reflection` | — | `FCReflectionUtil` — a tree over `MethodHandle`-backed, cached field/method/constructor/class/annotation lookups. |
+| **[[Common]]** | `everylibs-common` | — | Shared primitives: `Tuple`, `Triple`, `MinMax`, `SimpleEntry`, `MergeListResult`, `TriState`, and `FCJavaVersion`. |
+| **[[Utils]]** | `everylibs-utils` | `common` | Everyday helpers: `FCCollectionsUtil`, `FCTimeUtil`, `FCFileUtil`, `FCMathUtil`, `FCInputReader`, `NumberWrapper`. |
+| **[[Executors]]** | `everylibs-executors` | `common`, `reflection` | `FCExecutorsUtil` and a virtual-thread-aware scheduled executor (Java 21 virtual threads when available, a bounded pool otherwise). |
 
 `reflection` is a leaf (pure `java.lang.reflect` + `java.lang.invoke`). The others build on `common`.
 
