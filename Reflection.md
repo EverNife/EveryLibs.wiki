@@ -80,6 +80,20 @@ Class<?> player = FCReflectionUtil.getClasses().getFirstClass(
 > 💡 **Tip** — `getClass(name, loader)` resolves through a specific classloader **without**
 > initializing the class (no `<clinit>`), which is what you want when probing NMS/OBC types.
 
+`getClass` answers `null` both for a class that is not there and for one that is there but cannot
+link or initialize. When the difference matters - a hybrid server that carries a type and fails to
+load it should be reported, not treated as "not this platform" - ask `lookupClass` instead:
+
+```java
+ClassLookup bus = FCReflectionUtil.getClasses().lookupClass("net.minecraftforge.eventbus.api.IEventBus");
+if (bus.isUnlinkable()) {
+    throw new IllegalStateException(bus.getName() + " is on this server but cannot be loaded", bus.getLinkageError());
+}
+boolean modern = bus.isFound() && bus.getType().isInstance(candidate); // isAbsent(): a normal platform difference
+```
+
+`lookupClass(name, loader)` is the same question through a specific loader, without `<clinit>`.
+
 ## Annotations
 
 ```java
