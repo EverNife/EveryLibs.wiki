@@ -5,7 +5,7 @@ when the runtime supports them, and fall back gracefully otherwise. Virtual thre
 through reflection guarded by `FCJavaVersion`, so the artifact stays Java 8 compatible.
 
 ```groovy
-implementation 'br.com.finalcraft.everylibs:everylibs-executors:1.0.0'
+implementation 'br.com.finalcraft.everylibs:everylibs-executors:1.3.0'
 ```
 
 ## `FCExecutorsUtil`

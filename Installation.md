@@ -1,7 +1,7 @@
 # Installation
 
 Add the repository, then add only the modules you use. Each is a separate artifact under the
-`br.com.finalcraft.everylibs` group at version **1.1.0**.
+`br.com.finalcraft.everylibs` group at version **1.3.0**.
 
 **Gradle**
 
@@ -12,9 +12,9 @@ repositories {
 }
 
 dependencies {
-    implementation 'br.com.finalcraft.everylibs:everylibs-reflection:1.1.0'
-    // implementation 'br.com.finalcraft.everylibs:everylibs-utils:1.1.0'
-    // implementation 'br.com.finalcraft.everylibs:everylibs-executors:1.1.0'
+    implementation 'br.com.finalcraft.everylibs:everylibs-reflection:1.3.0'
+    // implementation 'br.com.finalcraft.everylibs:everylibs-utils:1.3.0'
+    // implementation 'br.com.finalcraft.everylibs:everylibs-executors:1.3.0'
 }
 ```
 
@@ -31,7 +31,7 @@ dependencies {
 <dependency>
   <groupId>br.com.finalcraft.everylibs</groupId>
   <artifactId>everylibs-reflection</artifactId>
-  <version>1.1.0</version>
+  <version>1.3.0</version>
 </dependency>
 ```
 

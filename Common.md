@@ -4,7 +4,7 @@
 framework, no magic; just typed primitives you reach for constantly.
 
 ```groovy
-implementation 'br.com.finalcraft.everylibs:everylibs-common:1.0.0'
+implementation 'br.com.finalcraft.everylibs:everylibs-common:1.3.0'
 ```
 
 ## Primitives

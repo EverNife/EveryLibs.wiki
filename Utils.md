@@ -1,10 +1,10 @@
 # Utils
 
 `everylibs-utils` — everyday helpers for collections, time, numbers, parsing and files. All static
-(except the fluent `NumberWrapper`).
+(except the fluent `NumberWrapper` and the `Balance` holder).
 
 ```groovy
-implementation 'br.com.finalcraft.everylibs:everylibs-utils:1.0.0'
+implementation 'br.com.finalcraft.everylibs:everylibs-utils:1.3.0'
 ```
 
 ## `FCCollectionsUtil`
@@ -47,12 +47,56 @@ String when   = FCTimeUtil.getFormatted(epochMillis, formatter);
 
 - **`FCMathUtil`** — `getMedian(list)`, `normalizeDouble(value[, decimals])`, a shared `getRandom()`.
 - **`FCFileUtil`** — small file helpers such as `isEmpty(folder)`.
-- **`NumberWrapper<N>`** — a fluent, type-preserving wrapper for arithmetic and clamping on any
-  `Number`:
+- **`NumberWrapper<N>`** — a fluent, type-preserving wrapper for arithmetic and clamping on an
+  `Integer`, `Long`, `Float`, `Double`, `Byte` or `BigDecimal`. It is mutable and not thread-safe:
+  for a value shared across threads use `Balance` (below).
 
 ```java
 int clamped = NumberWrapper.of(value).bound(0, 100).increment(5).intValue();
+
+// BigDecimal is exact: divide uses MathContext.DECIMAL128 (1/3 does not throw),
+// two BigDecimal wrappers equal by value (1.00 == 1), toString is plain ("100.00").
+BigDecimal price = NumberWrapper.of(new BigDecimal("19.90")).multiply(new BigDecimal("3")).normalize().get(); // 59.70
 ```
+
+## NumericSpec and Balance
+
+`NumericSpec` is the numeric rule of a domain: the scale every value is rounded to, the
+`RoundingMode` that decides ties, and an optional floor and ceiling (both clamp, they never refuse).
+It is immutable. `round` only rounds, `clamp` only applies the bounds, `apply` is `clamp(round(x))`.
+
+```java
+NumericSpec.MONEY;   // 2 decimals, HALF_UP, no floor (a wallet may carry an audited debt)
+NumericSpec.POINTS;  // 2 decimals, HALF_UP, floor 0
+NumericSpec tickets = NumericSpec.of(0, RoundingMode.DOWN).withFloor(BigDecimal.ZERO).withCeiling(new BigDecimal("64"));
+```
+
+`Balance` is a `BigDecimal` holder that applies its `NumericSpec` to every change and debits by
+compare-and-set. The stored value is always `spec.apply(value)`; `get()`/`set(BigDecimal)` are the
+access pair and `toString()` is the plain decimal, so a stored number like `"money": 123.45` loads
+with `balance.set(new BigDecimal("123.45"))`.
+
+```java
+Balance wallet = Balance.of(NumericSpec.MONEY, new BigDecimal("100"));
+wallet.give(new BigDecimal("12.345"));   // 112.35
+wallet.has(new BigDecimal("50"));        // a hint only: another thread may take first
+```
+
+`tryTake(amount)` is the only way to debit safely: it succeeds only if the whole amount can leave
+without going below zero or outside the spec, and changes nothing otherwise.
+
+```java
+// a purchase - no hasMoney + removeMoney window for a second thread to slip through
+if (!wallet.tryTake(price)) {
+    player.sendMessage("Not enough money.");
+    return;
+}
+deliver(player, item);
+```
+
+Thread: every `Balance` operation is lock-free and safe from any thread; `give`, `tryTake` and
+`update` retry on a lost race, so an operator passed to `update` must be pure. A `Balance` is a live
+holder: `equals` is identity, compare `get()` values instead.
 
 ## See also
 
